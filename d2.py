@@ -43,5 +43,4 @@ for c in sorted_inp:
     part_two += (wp - idx - 1) % 6 + 1
     idx = wp
 
-print(part_two)
 puzzle.answer_b = part_two
