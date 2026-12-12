@@ -13,11 +13,12 @@ inputs = puzzle.input_data.split()
 
 class Microwave:
     
-    def __init__(self, inp):
+    def __init__(self, inputs):
         self.max_buttons = 3
         self.part_one_total = 0
         self.value = '0'
         self.buttons = {}
+        self.unique_values = set()
         
         for inp in inputs:
             
@@ -49,7 +50,7 @@ class Microwave:
                 def press_div(d= digit):
                     if d == 0: 
                         raise ZeroDivisionError
-                    self.value = str(floor(int(self.value) / d))
+                    self.value = str(floor(int(self.value) // d))
                 
                 self.buttons[inp] = press_div
             
@@ -81,19 +82,49 @@ class Microwave:
                 self.buttons[inp] = press_backspace
         
         self.combos = list(product(self.buttons.keys(), repeat= self.max_buttons))
-    
+        
     def reset(self):
         self.value = '0'
         
+    def press_from(self, start, btn):
+        self.value = str(start)
+        self.buttons[btn]()
+        return int(self.value)
+    
+    def add_value(self):
+        self.unique_values.add(int(self.value))
+    
+    def part_one(self):
+        return sum(self.unique_values)
+    
+    def part_two_dfs(self):
+        visited = self.unique_values.copy()
+        stack = list(visited)
+        
+        while stack:
+            node = stack.pop()
+            
+            for btn in self.buttons.keys():
+                next_val = self.press_from(node, btn)
+                if next_val > 9999:
+                    continue
+                if next_val not in visited:
+                    visited.add(next_val)
+                    stack.append(next_val)
+        
+        return visited
+        
 microwave = Microwave(inputs)
-unique_values = set()
 for com in microwave.combos:
     for btn in com:
         microwave.buttons[btn]()
-    
-    unique_values.add(microwave.value)
+    microwave.add_value()
     microwave.reset()
 
-part_one = sum(int(val) for val in unique_values)
+part_one = microwave.part_one()
 print(part_one)
 puzzle.answer_a = part_one
+
+# Part 2
+reachable = microwave.part_two_dfs()
+puzzle.answer_b = sum(reachable)
